@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Calendar, Menu, Settings, X, CheckCircle2, Loader2 } from 'lucide-react';
+import { Calendar, Menu } from 'lucide-react';
 import { DashboardPage } from './components/DashboardPage';
 import { KasirPage } from './components/KasirPage';
 import { LaporanPage } from './components/LaporanPage';
@@ -12,7 +12,7 @@ import { Sidebar } from './components/Sidebar';
 import { useDagangkuStore } from './hooks/useDagangkuStore';
 import type { PageId } from './types/pos';
 import { formatTodayLong } from './utils/format';
-import { dagangkuApi, getGasEndpoint, saveGasEndpoint } from './services/api';
+import { dagangkuApi } from './services/api';
 
 const PAGE_TITLES: Record<PageId, string> = {
   dashboard: 'Dashboard',
@@ -28,10 +28,6 @@ export function App() {
   const [activePage, setActivePage] = useState<PageId>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [endpointInput, setEndpointInput] = useState(() => getGasEndpoint());
-  const [testingEndpoint, setTestingEndpoint] = useState(false);
-  const [endpointFeedback, setEndpointFeedback] = useState<string | null>(null);
 
   const {
     db,
@@ -46,26 +42,6 @@ export function App() {
     deleteExpense,
     restoreDatabase,
   } = useDagangkuStore();
-
-  const testAndSaveEndpoint = async () => {
-    const url = endpointInput.trim();
-    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url)) {
-      setEndpointFeedback('URL tidak valid. Gunakan URL Web App Apps Script yang berakhiran /exec.');
-      return;
-    }
-    setTestingEndpoint(true);
-    setEndpointFeedback(null);
-    saveGasEndpoint(url);
-    try {
-      await dagangkuApi.ping();
-      setEndpointFeedback('Koneksi berhasil! Endpoint DAGANGKU POS terhubung.');
-      setSettingsOpen(false);
-      window.location.reload();
-    } catch (e) {
-      setEndpointFeedback(e instanceof Error ? e.message : 'Tes koneksi gagal.');
-    } finally { setTestingEndpoint(false); }
-  };
-
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -109,15 +85,6 @@ export function App() {
 
             <button
               type="button"
-              onClick={() => { setEndpointInput(getGasEndpoint()); setEndpointFeedback(null); setSettingsOpen(true); }}
-              aria-label="Pengaturan koneksi backend"
-              title="Pengaturan koneksi"
-              className="w-10 h-10 rounded-xl border border-[#e8eeea] bg-white grid place-items-center text-[#315b49]"
-            >
-              <Settings className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Buka menu navigasi"
               className="lg:hidden w-10 h-10 rounded-xl border border-[#e8eeea] bg-white grid place-items-center text-[#192d27]"
@@ -130,7 +97,7 @@ export function App() {
         {error && (
           <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800 flex flex-wrap items-center justify-between gap-2">
             <span><strong>Koneksi backend bermasalah:</strong> {error}</span>
-            <div className="flex items-center gap-3"><button type="button" onClick={() => { setEndpointInput(getGasEndpoint()); setEndpointFeedback(null); setSettingsOpen(true); }} className="font-bold underline">Atur URL</button><button type="button" onClick={() => void refresh()} className="font-bold underline">Coba lagi</button></div>
+            <button type="button" onClick={() => void refresh()} className="font-bold underline">Coba lagi</button>
           </div>
         )}
         {loading && db.products.length === 0 && !error && (
@@ -201,25 +168,6 @@ export function App() {
       </main>
 
       <OfflineIndicator />
-
-      {settingsOpen && (
-        <div className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="connection-title">
-          <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-[#e8eeea] p-5 sm:p-6">
-            <div className="flex items-start justify-between gap-4 mb-5">
-              <div><div className="text-[11px] font-extrabold tracking-widest text-[#1c6b4c] uppercase">Konfigurasi backend</div><h2 id="connection-title" className="text-lg font-extrabold mt-1">Pengaturan Koneksi Google Sheets</h2><p className="text-xs text-[#718078] mt-1">Masukkan URL Web App Apps Script untuk menghubungkan perangkat ini ke database DAGANGKU POS.</p></div>
-              <button type="button" onClick={() => setSettingsOpen(false)} aria-label="Tutup" className="w-8 h-8 grid place-items-center rounded-lg hover:bg-[#f1f5f2]"><X className="w-4 h-4" /></button>
-            </div>
-            <label htmlFor="gas-endpoint" className="block text-xs font-bold mb-2">URL Web App Google Apps Script</label>
-            <input id="gas-endpoint" type="url" value={endpointInput} onChange={(e) => setEndpointInput(e.target.value)} placeholder="https://script.google.com/macros/s/...../exec" className="w-full rounded-xl border border-[#dce6df] px-3 py-3 text-xs outline-none focus:border-[#1c6b4c] focus:ring-2 focus:ring-[#1c6b4c]/10" />
-            <p className="text-[11px] text-[#7c8b84] mt-2">URL disimpan di browser/perangkat ini. Masukkan URL yang sama pada perangkat lain agar semuanya memakai spreadsheet yang sama.</p>
-            {endpointFeedback && <div role="status" className={`mt-4 rounded-xl px-3 py-2.5 text-xs ${endpointFeedback.startsWith('Koneksi berhasil') ? 'bg-green-50 text-green-800' : 'bg-amber-50 text-amber-800'}`}>{endpointFeedback}</div>}
-            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 mt-5">
-              <button type="button" onClick={() => setSettingsOpen(false)} className="rounded-xl border border-[#e1e9e3] px-4 py-2.5 text-xs font-bold">Batal</button>
-              <button type="button" onClick={() => void testAndSaveEndpoint()} disabled={testingEndpoint} className="rounded-xl bg-[#176344] text-white px-4 py-2.5 text-xs font-bold disabled:opacity-60 flex items-center justify-center gap-2">{testingEndpoint ? <><Loader2 className="w-4 h-4 animate-spin" /> Menguji koneksi…</> : 'Tes & Simpan URL'}</button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {toastMessage && (
         <div
