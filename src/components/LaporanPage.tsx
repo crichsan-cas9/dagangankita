@@ -33,7 +33,7 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
 
   const reportData = useMemo(() => {
     const filteredSales = sales.filter(
-      (s) => s.date >= appliedStart && s.date <= appliedEnd
+      (s) => s.status !== 'Dibatalkan' && s.date >= appliedStart && s.date <= appliedEnd
     );
     const filteredExpenses = expenses.filter(
       (e) => e.date >= appliedStart && e.date <= appliedEnd

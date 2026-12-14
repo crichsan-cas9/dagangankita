@@ -11,7 +11,7 @@ export type ProductCategory = 'Makanan' | 'Minuman' | 'Lainnya';
 
 export type PaymentMethod = 'Tunai' | 'QRIS';
 
-export type OrderStatus = 'Baru' | 'Diproses' | 'Selesai';
+export type OrderStatus = 'Baru' | 'Diproses' | 'Selesai' | 'Dibatalkan';
 
 export type ExpenseCategory =
   | 'Bahan baku'
@@ -50,6 +50,7 @@ export interface Sale {
   method: PaymentMethod;
   received: number;
   change: number;
+  status?: 'Dibatalkan';
 }
 
 export interface Order {

@@ -89,6 +89,7 @@ function handleRequest_(body) {
         data = true;
         break;
       case 'updateOrderStatus': updateOrder_(body.orderId, body.status); data = true; break;
+      case 'updateOrder': updateOrderData_(body.order); data = true; break;
       case 'addExpense': appendUnique_('Expenses', body.expense); data = true; break;
       case 'deleteExpense': deleteById_('Expenses', body.id); data = true; break;
       case 'restoreDatabase': restore_(body.db); data = true; break;
@@ -144,8 +145,49 @@ function updateOrder_(id, status) {
   const row = findRow_(sh, id);
   if (!row) throw new Error('Pesanan tidak ditemukan.');
   const item = JSON.parse(sh.getRange(row, 2).getValue());
+  const allowed = ['Baru', 'Diproses', 'Selesai', 'Dibatalkan'];
+  if (allowed.indexOf(status) === -1) throw new Error('Status pesanan tidak valid.');
   item.status = status;
   sh.getRange(row, 2).setValue(JSON.stringify(item));
+  if (status === 'Dibatalkan') {
+    const salesSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Sales');
+    const saleRow = findRow_(salesSheet, id);
+    if (saleRow) {
+      const sale = JSON.parse(salesSheet.getRange(saleRow, 2).getValue());
+      sale.status = 'Dibatalkan';
+      salesSheet.getRange(saleRow, 2).setValue(JSON.stringify(sale));
+    }
+  }
+}
+function updateOrderData_(order) {
+  validateItem_(order);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ordersSheet = ss.getSheetByName('Orders');
+  const salesSheet = ss.getSheetByName('Sales');
+  const orderRow = findRow_(ordersSheet, order.id);
+  if (!orderRow) throw new Error('Pesanan tidak ditemukan.');
+  const previousOrder = JSON.parse(ordersSheet.getRange(orderRow, 2).getValue());
+  if (previousOrder.status === 'Dibatalkan') throw new Error('Pesanan yang dibatalkan tidak dapat diedit.');
+  ordersSheet.getRange(orderRow, 2).setValue(JSON.stringify(order));
+
+  // Pesanan dan penjualan memakai ID yang sama. Sinkronkan detail transaksi
+  // agar laporan/riwayat tetap konsisten setelah pesanan diedit.
+  const saleRow = findRow_(salesSheet, order.id);
+  if (saleRow) {
+    const sale = JSON.parse(salesSheet.getRange(saleRow, 2).getValue());
+    sale.customer = order.customer;
+    sale.items = order.items;
+    sale.total = order.total;
+    sale.method = order.method;
+    if (sale.method === 'QRIS') {
+      sale.received = order.total;
+      sale.change = 0;
+    } else {
+      sale.received = Math.max(Number(sale.received) || 0, order.total);
+      sale.change = Math.max(0, sale.received - order.total);
+    }
+    salesSheet.getRange(saleRow, 2).setValue(JSON.stringify(sale));
+  }
 }
 function findRow_(sh, id) {
   if (!id || sh.getLastRow() < 2) return 0;

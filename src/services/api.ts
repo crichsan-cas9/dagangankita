@@ -86,6 +86,7 @@ export const dagangkuApi = {
   recordSale: (sale: unknown, order: unknown) => jsonp<void>('recordSale', { sale, order }),
   updateOrderStatus: (orderId: string, status: string) =>
     jsonp<void>('updateOrderStatus', { orderId, status }),
+  updateOrder: (order: unknown) => jsonp<void>('updateOrder', { order }),
   addExpense: (expense: unknown) => jsonp<void>('addExpense', { expense }),
   deleteExpense: (id: string) => jsonp<void>('deleteExpense', { id }),
   restoreDatabase: (db: DagangkuDB) => jsonp<void>('restoreDatabase', { db }),

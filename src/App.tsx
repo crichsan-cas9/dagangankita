@@ -38,6 +38,7 @@ export function App() {
     deleteProduct,
     recordSale,
     updateOrderStatus,
+    editOrder,
     addExpense,
     deleteExpense,
     restoreDatabase,
@@ -53,7 +54,7 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [toastMessage]);
 
-  const activeOrdersCount = db.orders.filter((o) => o.status !== 'Selesai').length;
+  const activeOrdersCount = db.orders.filter((o) => o.status !== 'Selesai' && o.status !== 'Dibatalkan').length;
   const todayLabel = formatTodayLong();
 
   return (
@@ -125,6 +126,7 @@ export function App() {
             <PesananPage
               orders={db.orders}
               onUpdateStatus={updateOrderStatus}
+              onEditOrder={editOrder}
               onNavigate={setActivePage}
             />
           )}

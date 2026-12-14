@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { CartItem, DagangkuDB, Expense, OrderStatus, PaymentMethod, Product } from '../types/pos';
+import type { CartItem, DagangkuDB, Expense, Order, OrderStatus, PaymentMethod, Product } from '../types/pos';
 import { createId, formatCurrentTime, getTodayIso } from '../utils/format';
 import { dagangkuApi } from '../services/api';
 
@@ -98,6 +98,9 @@ export function useDagangkuStore() {
   const updateOrderStatus = useCallback((orderId: string, status: OrderStatus) =>
     runMutation(() => dagangkuApi.updateOrderStatus(orderId, status)), [runMutation]);
 
+  const editOrder = useCallback((order: Order) =>
+    runMutation(() => dagangkuApi.updateOrder(order)), [runMutation]);
+
   const addExpense = useCallback(async (input: Omit<Expense, 'id'>) => {
     const expense: Expense = { ...input, id: createId() };
     return runMutation(() => dagangkuApi.addExpense(expense));
@@ -113,5 +116,5 @@ export function useDagangkuStore() {
   }, [runMutation]);
 
   return { db, loading, error, refresh, saveProduct, deleteProduct, recordSale,
-    updateOrderStatus, addExpense, deleteExpense, restoreDatabase };
+    updateOrderStatus, editOrder, addExpense, deleteExpense, restoreDatabase };
 }

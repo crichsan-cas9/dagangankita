@@ -56,6 +56,7 @@ export const RiwayatPage: React.FC<RiwayatPageProps> = ({ sales }) => {
                   <th className="py-3 px-3">Pelanggan</th>
                   <th className="py-3 px-3">Item</th>
                   <th className="py-3 px-3">Metode</th>
+                  <th className="py-3 px-3">Status</th>
                   <th className="py-3 px-3 text-right">Total</th>
                   <th className="py-3 pl-3 text-right">Struk</th>
                 </tr>
@@ -84,7 +85,8 @@ export const RiwayatPage: React.FC<RiwayatPageProps> = ({ sales }) => {
                         {sale.method}
                       </span>
                     </td>
-                    <td className="py-3.5 px-3 text-right font-bold text-[#192d27] tabular-nums">
+                    <td className="py-3.5 px-3">{sale.status === 'Dibatalkan' ? <span className="text-xs font-bold text-red-600">Dibatalkan</span> : <span className="text-xs font-semibold text-[#1c6b4c]">Tercatat</span>}</td>
+                    <td className={`py-3.5 px-3 text-right font-bold tabular-nums ${sale.status === 'Dibatalkan' ? 'text-red-500 line-through' : 'text-[#192d27]'}`}>
                       {formatRupiah(sale.total)}
                     </td>
                     <td className="py-3.5 pl-3 text-right">

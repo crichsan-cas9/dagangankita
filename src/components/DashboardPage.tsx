@@ -23,7 +23,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onNavigate,
 }) => {
   const today = getTodayIso();
-  const todaySales = sales.filter((x) => x.date === today);
+  const activeSales = sales.filter((x) => x.status !== 'Dibatalkan');
+  const todaySales = activeSales.filter((x) => x.date === today);
   const todayExpenses = expenses.filter((x) => x.date === today);
 
   const totalSales = sumBy(todaySales, (x) => x.total);
@@ -38,7 +39,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const totalExpenses = sumBy(todayExpenses, (x) => x.amount);
   const netToday = totalSales - totalExpenses;
 
-  const recentSales = [...sales].reverse().slice(0, 5);
+  const recentSales = [...activeSales].reverse().slice(0, 5);
 
   const radius = 50;
   const circumference = 2 * Math.PI * radius;
