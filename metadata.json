@@ -1,0 +1,6 @@
+{
+  "name": "DAGANGKU POS",
+  "description": "Kasir dan pencatatan usaha makanan minuman",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
